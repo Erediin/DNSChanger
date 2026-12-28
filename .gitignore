@@ -1,0 +1,8 @@
+/Backups/
+/Imagens/
+/dist/
+*.exe
+*.log
+/preview.png
+/menu.png
+.vs/
