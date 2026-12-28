@@ -21,4 +21,12 @@ jobs:
         run: |
           $test = Start-Process .\dist\Setup.exe /test -Wait -PassThru
           if ($test.ExitCode -ne 0) { throw "Setup test failed" }
+          $published = gh release view "$env:GITHUB_REF_NAME" --json assets --jq '.assets[].name' 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            foreach ($name in 'DNSChanger.exe','Setup.exe','DNSChanger-Setup.zip','SHA256SUMS.txt') {
+              if ($published -notcontains $name) { throw "Missing asset: $name" }
+            }
+            Write-Host "Release already published with all four assets."
+            exit 0
+          }
           gh release create "$env:GITHUB_REF_NAME" --verify-tag --title "DNS Changer $env:GITHUB_REF_NAME" --generate-notes dist/DNSChanger.exe dist/Setup.exe dist/DNSChanger-Setup.zip dist/SHA256SUMS.txt
